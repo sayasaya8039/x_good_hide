@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Like Privacy Toggle 設定</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        padding: 24px;
+        color: #0f1419;
+        background: #f7f9f9;
+        width: min(960px, 92vw);
+        min-width: 480px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 20px;
+        margin-bottom: 12px;
+      }
+      section {
+        background: #fff;
+        border: 1px solid #e1e8ed;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      label {
+        font-weight: 600;
+      }
+      textarea {
+        width: 100%;
+        min-height: 120px;
+        border: 1px solid #d0d7de;
+        border-radius: 8px;
+        padding: 8px;
+        font-family: monospace;
+      }
+      button {
+        background: #1d9bf0;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #334155;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 12px;
+      }
+      .hint {
+        color: #536471;
+        font-size: 12px;
+        margin-top: 6px;
+      }
+      .status {
+        margin-top: 8px;
+        font-size: 13px;
+        color: #0f5132;
+      }
+      .like-item {
+        border: 1px solid #e1e8ed;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 8px;
+        background: #f7f9f9;
+        display: flex;
+        gap: 12px;
+      }
+      .like-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .like-item-author {
+        font-weight: 600;
+        color: #1d9bf0;
+        font-size: 13px;
+      }
+      .like-item-date {
+        font-size: 11px;
+        color: #536471;
+      }
+      .like-item-text {
+        font-size: 13px;
+        color: #0f1419;
+        margin-bottom: 6px;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+      .like-item-link {
+        font-size: 11px;
+        color: #536471;
+        text-decoration: none;
+      }
+      .like-item-link:hover {
+        text-decoration: underline;
+      }
+      .like-item-actions {
+        margin-top: 8px;
+        display: flex;
+        gap: 8px;
+      }
+      .delete-btn {
+        background: #ef4444;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .delete-btn:hover {
+        background: #dc2626;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #536471;
+      }
+      .like-item-checkbox {
+        flex-shrink: 0;
+        margin-top: 2px;
+        cursor: pointer;
+      }
+      .like-item-content {
+        flex: 1;
+      }
+      .selection-controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e1e8ed;
+      }
+      .selection-controls label {
+        font-weight: normal;
+        font-size: 13px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .selection-controls input[type="checkbox"] {
+        cursor: pointer;
+      }
+      .delete-selected-btn {
+        background: #ef4444;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 12px;
+        cursor: pointer;
+        margin-left: auto;
+      }
+      .delete-selected-btn:hover {
+        background: #dc2626;
+      }
+      .delete-selected-btn:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Like Privacy Toggle 設定</h1>
+
+    <section>
+      <label>モード</label>
+      <div class="row">
+        <label><input type="radio" name="mode" value="public" /> 公開（通常）</label>
+        <label><input type="radio" name="mode" value="private" /> 非公開（ローカル保存）</label>
+      </div>
+      <p class="hint">
+        非公開にすると「いいね」リクエストを止め、ローカルに「非公開いいね」として保存します。
+      </p>
+    </section>
+
+    <section>
+      <label for="userList">非公開対象ユーザー（@抜きハンドルを改行区切り）</label>
+      <textarea id="userList" placeholder="example_user&#10;another_user"></textarea>
+      <p class="hint">ここにあるユーザーのツイートは、公開モードでも非公開いいねとして扱います。</p>
+    </section>
+
+    <div class="row">
+      <button id="saveBtn">保存</button>
+      <button id="exportBtn" class="secondary">JSON エクスポート</button>
+      <button id="importBtn" class="secondary">JSON インポート</button>
+      <input type="file" id="importFile" accept=".json" style="display: none;" />
+      <span class="status" id="status"></span>
+    </div>
+
+    <section>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <label style="margin: 0;">非公開いいね一覧</label>
+        <div>
+          <input type="text" id="filterUser" placeholder="ユーザー名でフィルタ" style="padding: 6px 10px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 13px; width: 200px;" />
+          <button id="clearFilterBtn" class="secondary" style="margin-left: 8px; padding: 6px 12px; font-size: 12px;">クリア</button>
+        </div>
+      </div>
+      <div class="selection-controls">
+        <label>
+          <input type="checkbox" id="selectAllCheckbox" />
+          <span>すべて選択</span>
+        </label>
+        <button id="deleteSelectedBtn" class="delete-selected-btn" disabled>選択したものを削除</button>
+      </div>
+      <div id="likesList" style="max-height: 400px; overflow-y: auto;">
+        <p class="hint" style="text-align: center; padding: 20px; color: #536471;">読み込み中...</p>
+      </div>
+      <div style="margin-top: 12px; display: flex; gap: 8px;">
+        <button id="deleteAllBtn" class="secondary" style="font-size: 12px; padding: 6px 12px;">すべて削除</button>
+        <span class="hint" id="likesCount" style="margin-left: auto; align-self: center;"></span>
+      </div>
+    </section>
+
+    <script src="options.js"></script>
+  </body>
+</html>
+
